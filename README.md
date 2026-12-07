@@ -195,6 +195,12 @@ home-manager switch --flake .#satyam@Satyams-MacBook-Pro
 
 > `git` is assumed pre-installed and is not managed by these scripts.
 
+### Custom Applications (Fork Additions)
+
+| Application | Description |
+|---|---|
+| `macdown` | Open-source Markdown editor for macOS |
+
 ---
 
 ## Configuration Customization

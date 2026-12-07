@@ -156,6 +156,45 @@ install_tools() {
     echo -e "${GREEN}All tools checked and installed successfully!${NC}"
 }
 
+# =============================================================================
+# Custom Fork Additions
+# Note: Keep all custom tools and applications in this separate section to
+# avoid merge conflicts when updating from upstream.
+# Custom fork additions are enabled by default.
+# =============================================================================
+
+# Install custom applications added in this fork (enabled by default)
+install_custom_apps() {
+    echo -e "${YELLOW}Checking and installing custom applications (fork additions)...${NC}"
+
+    local custom_casks=(
+        "macdown"
+    )
+
+    for cask in "${custom_casks[@]}"; do
+        local is_installed=false
+
+        # Check via brew cask first
+        if brew list --cask "$cask" &> /dev/null; then
+            is_installed=true
+        # For macdown, check if app bundle exists in Applications
+        elif [ "$cask" = "macdown" ] && { [ -d "/Applications/MacDown.app" ] || [ -d "$HOME/Applications/MacDown.app" ]; }; then
+            is_installed=true
+        fi
+
+        if [ "$is_installed" = true ]; then
+            echo -e "${GREEN}✓${NC} $cask already installed"
+        else
+            echo -e "${YELLOW}→${NC} Installing $cask..."
+            if brew install --cask "$cask" --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} $cask installed"
+            else
+                echo -e "${RED}✗${NC} Failed to install $cask, continuing..."
+            fi
+        fi
+    done
+}
+
 # Install Oh My Zsh
 install_oh_my_zsh() {
     echo -e "${YELLOW}Installing Oh My Zsh...${NC}"
@@ -362,6 +401,7 @@ main() {
     case $choice in
         1)
             install_tools
+            install_custom_apps
             install_oh_my_zsh
             setup_zsh
             setup_starship
@@ -374,6 +414,7 @@ main() {
             ;;
         2)
             install_tools
+            install_custom_apps
             install_oh_my_zsh
             echo ""
             echo -e "${GREEN}=== Tools Installed! ===${NC}"

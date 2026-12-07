@@ -159,6 +159,11 @@ do_install() {
     # Call setup.sh's install_tools function
     install_tools
 
+    # Call custom fork additions if available
+    if declare -f install_custom_apps > /dev/null 2>&1; then
+        install_custom_apps
+    fi
+
     # Call setup.sh's install_oh_my_zsh function
     install_oh_my_zsh
 

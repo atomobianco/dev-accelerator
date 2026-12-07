@@ -53,3 +53,11 @@ brew "zellij"      # Terminal workspace (tmux alternative)
 brew "gitui"       # Git TUI
 brew "procs"       # Modern ps replacement
 brew "ouch"        # All-in-one compression tool
+
+# =============================================================================
+# Custom Fork Additions
+# Keep custom fork dependencies separated here to avoid merge conflicts
+# =============================================================================
+
+# Applications
+cask "macdown"
