@@ -28,11 +28,11 @@
 ```
 
 <p align="center">
-  <a href="https://github.com/satyamsoni2211/dev-accelerator/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/satyamsoni2211/dev-accelerator" alt="License: MIT">
+  <a href="https://github.com/atomobianco/dev-accelerator/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/atomobianco/dev-accelerator" alt="License: MIT">
   </a>
-  <a href="https://github.com/satyamsoni2211/dev-accelerator/stargazers">
-    <img src="https://img.shields.io/github/stars/satyamsoni2211/dev-accelerator?style=social" alt="GitHub Stars">
+  <a href="https://github.com/atomobianco/dev-accelerator/stargazers">
+    <img src="https://img.shields.io/github/stars/atomobianco/dev-accelerator?style=social" alt="GitHub Stars">
   </a>
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey?logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/shell-zsh-green?logo=gnu-bash" alt="Zsh">
@@ -55,20 +55,18 @@ Setting up a productive macOS terminal from scratch takes hours — installing t
 ## Quick Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/satyamsoni2211/dev-accelerator/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/atomobianco/dev-accelerator/main/install.sh | bash
 ```
 
 Or download and run manually:
 
 ```bash
-curl -fsSL https://github.com/satyamsoni2211/dev-accelerator/archive/main.zip -o dev-accelerator.zip
+curl -fsSL https://github.com/atomobianco/dev-accelerator/archive/main.zip -o dev-accelerator.zip
 unzip dev-accelerator.zip
 cd dev-accelerator
 chmod +x install.sh
 ./install.sh
 ```
-
-> **Note:** After forking, replace `satyamsoni2211` with your GitHub username in the curl URL.
 
 ---
 
@@ -92,7 +90,7 @@ chmod +x install.sh
 ### Method 1: One-Click Installer (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/satyamsoni2211/dev-accelerator/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/atomobianco/dev-accelerator/main/install.sh | bash
 ```
 
 This script checks for Homebrew, installs only missing packages, configures Zsh with all plugins, sets up Starship with gruvbox-rainbow, creates a Ghostty config with Catppuccin, backs up your existing `.zshrc`, and sets Zsh as your default shell.
@@ -106,7 +104,7 @@ This script checks for Homebrew, installs only missing packages, configures Zsh 
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
 # Clone this repository
-git clone https://github.com/satyamsoni2211/dev-accelerator.git
+git clone https://github.com/atomobianco/dev-accelerator.git
 cd dev-accelerator
 
 # Run the setup script (interactively selects options)
@@ -118,7 +116,7 @@ cd dev-accelerator
 ### Method 3: Manual Setup Script Only
 
 ```bash
-git clone https://github.com/satyamsoni2211/dev-accelerator.git
+git clone https://github.com/atomobianco/dev-accelerator.git
 cd dev-accelerator
 chmod +x setup.sh
 ./setup.sh
@@ -141,7 +139,7 @@ mkdir -p ~/.config/nix
 echo 'experimental-features = flakes nix-command' > ~/.config/nix/nix.conf
 
 # Clone and activate
-git clone https://github.com/satyamsoni2211/dev-accelerator.git
+git clone https://github.com/atomobianco/dev-accelerator.git
 cd dev-accelerator
 nix flake update
 
@@ -194,6 +192,15 @@ home-manager switch --flake .#satyam@Satyams-MacBook-Pro
 | `ouch` | All-in-one compression/decompression |
 
 > `git` is assumed pre-installed and is not managed by these scripts.
+
+### Custom Applications (Fork Additions)
+
+| Application | Description |
+|---|---|
+| `opencode` | AI coding agent built for the terminal (`anomalyco/tap/opencode-v2`) |
+| `lm-studio` | Discover, download, and run local LLMs |
+| `macdown` | Open-source Markdown editor for macOS |
+| `obsidian` | Knowledge base built on a local folder of plain-text Markdown files |
 
 ---
 

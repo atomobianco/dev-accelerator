@@ -156,6 +156,81 @@ install_tools() {
     echo -e "${GREEN}All tools checked and installed successfully!${NC}"
 }
 
+# =============================================================================
+# Custom Fork Additions
+# Note: Keep all custom tools and applications in this separate section to
+# avoid merge conflicts when updating from upstream.
+# Custom fork additions are enabled by default.
+# =============================================================================
+
+# Install custom applications added in this fork (enabled by default)
+install_custom_apps() {
+    echo -e "${YELLOW}Checking and installing custom applications (fork additions)...${NC}"
+
+    local custom_formulae=(
+        "anomalyco/tap/opencode-v2"
+    )
+
+    for formula in "${custom_formulae[@]}"; do
+        local is_installed=false
+
+        # For opencode, check if command exists or already installed via brew
+        if [ "$formula" = "anomalyco/tap/opencode-v2" ] && { command -v opencode &> /dev/null || brew list opencode &> /dev/null || brew list opencode-v2 &> /dev/null; }; then
+            is_installed=true
+        elif brew list "$formula" &> /dev/null; then
+            is_installed=true
+        fi
+
+        if [ "$is_installed" = true ]; then
+            echo -e "${GREEN}✓${NC} $formula already installed"
+        else
+            echo -e "${YELLOW}→${NC} Installing $formula..."
+            if brew install "$formula" --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} $formula installed"
+            elif [ "$formula" = "anomalyco/tap/opencode-v2" ] && brew install opencode --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} opencode installed"
+            else
+                echo -e "${RED}✗${NC} Failed to install $formula, continuing..."
+            fi
+        fi
+    done
+
+    local custom_casks=(
+        "lm-studio"
+        "macdown"
+        "obsidian"
+    )
+
+    for cask in "${custom_casks[@]}"; do
+        local is_installed=false
+
+        # Check via brew cask first
+        if brew list --cask "$cask" &> /dev/null; then
+            is_installed=true
+        # For macdown, check if app bundle exists in Applications
+        elif [ "$cask" = "macdown" ] && { [ -d "/Applications/MacDown.app" ] || [ -d "$HOME/Applications/MacDown.app" ]; }; then
+            is_installed=true
+        # For lm-studio, check if app bundle exists in Applications
+        elif [ "$cask" = "lm-studio" ] && { [ -d "/Applications/LM Studio.app" ] || [ -d "$HOME/Applications/LM Studio.app" ]; }; then
+            is_installed=true
+        # For obsidian, check if app bundle exists in Applications or binary is in PATH
+        elif [ "$cask" = "obsidian" ] && { [ -d "/Applications/Obsidian.app" ] || [ -d "$HOME/Applications/Obsidian.app" ] || command -v obsidian &> /dev/null; }; then
+            is_installed=true
+        fi
+
+        if [ "$is_installed" = true ]; then
+            echo -e "${GREEN}✓${NC} $cask already installed"
+        else
+            echo -e "${YELLOW}→${NC} Installing $cask..."
+            if brew install --cask "$cask" --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} $cask installed"
+            else
+                echo -e "${RED}✗${NC} Failed to install $cask, continuing..."
+            fi
+        fi
+    done
+}
+
 # Install Oh My Zsh
 install_oh_my_zsh() {
     echo -e "${YELLOW}Installing Oh My Zsh...${NC}"
@@ -362,6 +437,7 @@ main() {
     case $choice in
         1)
             install_tools
+            install_custom_apps
             install_oh_my_zsh
             setup_zsh
             setup_starship
@@ -374,6 +450,7 @@ main() {
             ;;
         2)
             install_tools
+            install_custom_apps
             install_oh_my_zsh
             echo ""
             echo -e "${GREEN}=== Tools Installed! ===${NC}"

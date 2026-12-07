@@ -3,7 +3,7 @@
 # =============================================================================
 # Ghostty Terminal Setup - One-Click Installer
 # =============================================================================
-# Usage: curl -fsSL https://raw.githubusercontent.com/satyamsoni2211/ghostty-terminal-setup/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/atomobianco/dev-accelerator/main/install.sh | bash
 # Or: ./install.sh
 # =============================================================================
 
@@ -30,7 +30,7 @@ STAR="${YELLOW}★${NC}"
 ROCKET="${GREEN}🚀${NC}"
 
 # Variables
-REPO_URL="${REPO_URL:-https://github.com/satyamsoni2211/dev-accelerator.git}"
+REPO_URL="${REPO_URL:-https://github.com/atomobianco/dev-accelerator.git}"
 INSTALL_DIR="${HOME}/.ghostty-setup"
 
 # Print banner
@@ -158,6 +158,11 @@ do_install() {
     # After sourcing setup.sh, these functions are available in global scope
     # Call setup.sh's install_tools function
     install_tools
+
+    # Call custom fork additions if available
+    if declare -f install_custom_apps > /dev/null 2>&1; then
+        install_custom_apps
+    fi
 
     # Call setup.sh's install_oh_my_zsh function
     install_oh_my_zsh

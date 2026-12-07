@@ -97,6 +97,14 @@ Ghostty uses a configuration file at `~/.config/ghostty/config`. Valid options i
 - `shell-integration-features` - Features like no-title, cursor, sudo
 - `title` - Window title
 
+## Fork Maintenance & Customization Rules (For Agents)
+
+- **This repository is a fork** of upstream (`satyamsoni2211/dev-accelerator`).
+- **Custom fork additions must be enabled by default** in all installation flows (`setup.sh`, `install.sh`, etc.) without requiring any environment variable to be set.
+- **Do not modify upstream arrays or embed fork-specific tools/apps directly into original upstream functions.**
+- Always place fork-specific additions (such as additional GUI apps or CLI tools) in a **dedicated, separate section/function** (e.g., `# === Custom Fork Additions ===` and `install_custom_apps()` in `setup.sh`), even if this means duplicating helper loop code.
+- In configuration files like `Brewfile`, keep fork-specific packages grouped at the bottom under explicit `# === Custom Fork Additions ===` headers to avoid merge conflicts when syncing with upstream.
+
 ## Notes
 
 - This repository is initialized with permissions for ghostty.org, nix.dev, github.io, and github.com
