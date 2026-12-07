@@ -13,7 +13,7 @@ COPY ../setup.sh /tmp/ghostty/setup.sh
 RUN brew --version
 
 # Test brew bundle
-RUN brew bundle --version
+RUN brew bundle --help
 
 # Test Brewfile content
 RUN cat Brewfile
