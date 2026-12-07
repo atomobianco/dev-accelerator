@@ -68,8 +68,6 @@ chmod +x install.sh
 ./install.sh
 ```
 
-> **Note:** After forking, replace `atomobianco` with your GitHub username in the curl URL.
-
 ---
 
 ## Features
