@@ -198,6 +198,7 @@ install_custom_apps() {
     local custom_casks=(
         "lm-studio"
         "macdown"
+        "obsidian"
     )
 
     for cask in "${custom_casks[@]}"; do
@@ -211,6 +212,9 @@ install_custom_apps() {
             is_installed=true
         # For lm-studio, check if app bundle exists in Applications
         elif [ "$cask" = "lm-studio" ] && { [ -d "/Applications/LM Studio.app" ] || [ -d "$HOME/Applications/LM Studio.app" ]; }; then
+            is_installed=true
+        # For obsidian, check if app bundle exists in Applications or binary is in PATH
+        elif [ "$cask" = "obsidian" ] && { [ -d "/Applications/Obsidian.app" ] || [ -d "$HOME/Applications/Obsidian.app" ] || command -v obsidian &> /dev/null; }; then
             is_installed=true
         fi
 
