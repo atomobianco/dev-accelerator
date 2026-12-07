@@ -223,6 +223,11 @@ setup_configs() {
         setup_starship
     fi
 
+    # Setup custom Starship (fork addition: plain-text-symbols preset)
+    if declare -f setup_custom_starship > /dev/null 2>&1; then
+        setup_custom_starship
+    fi
+
     # Setup Ghostty
     if declare -f setup_ghostty > /dev/null 2>&1; then
         setup_ghostty

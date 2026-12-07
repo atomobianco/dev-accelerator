@@ -181,6 +181,17 @@ install_tools() {
 install_custom_apps() {
     echo -e "${YELLOW}Checking and installing custom applications (fork additions)...${NC}"
 
+    # Trust third-party taps used by fork additions. Modern Homebrew refuses
+    # to load formulae from untrusted taps; older versions lack `brew trust`,
+    # so guard on command availability.
+    if brew trust --help > /dev/null 2>&1; then
+        if brew trust anomalyco/tap > /dev/null 2>&1; then
+            echo -e "${GREEN}✓${NC} Trusted anomalyco/tap for Homebrew"
+        else
+            echo -e "${YELLOW}⚠${NC} Could not trust anomalyco/tap, install may be skipped"
+        fi
+    fi
+
     local custom_formulae=(
         "anomalyco/tap/opencode-v2"
     )
@@ -243,6 +254,12 @@ install_custom_apps() {
             fi
         fi
     done
+}
+
+# Setup custom Starship configuration (fork addition)
+# Runs after setup_starship(), which already handles backup and .zshrc init.
+setup_custom_starship() {
+    starship preset plain-text-symbols -o "$HOME/.config/starship.toml" --force
 }
 
 # Install Oh My Zsh
@@ -455,6 +472,7 @@ main() {
             install_oh_my_zsh
             setup_zsh
             setup_starship
+            setup_custom_starship
             setup_ghostty
             setup_tmux
             set_zsh_default
@@ -474,6 +492,7 @@ main() {
             install_oh_my_zsh
             setup_zsh
             setup_starship
+            setup_custom_starship
             setup_ghostty
             setup_tmux
             set_zsh_default

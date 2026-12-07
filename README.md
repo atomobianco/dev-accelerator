@@ -202,6 +202,11 @@ home-manager switch --flake .#satyam@Satyams-MacBook-Pro
 | `macdown-3000` | Open-source Markdown editor for macOS (MacDown 3000) |
 | `obsidian` | Knowledge base built on a local folder of plain-text Markdown files |
 
+### Custom Configuration (Fork Additions)
+
+- **Starship** uses the [`plain-text-symbols`](https://starship.rs/presets/plain-text) preset (no Unicode/Nerd Font symbols), applied by default via `setup_custom_starship()` in `setup.sh`.
+- **Ghostty** uses `font-size = 12` (smaller font), set via a `Custom Fork Additions` block at the bottom of `ghostty_config`.
+
 ---
 
 ## Configuration Customization

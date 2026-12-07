@@ -3,7 +3,7 @@
 # Ghostty Terminal Setup - Test Runner
 # Runs tests for all three installation methods
 # Supports both Docker and Podman
-# Usage: ./run-tests.sh [nix|homebrew|script|all]
+# Usage: ./run-tests.sh [nix|homebrew|script|config|all]
 
 set -e
 
@@ -119,6 +119,7 @@ test_script() {
     # Test shell script syntax
     echo -e "${CYAN}Testing script syntax...${NC}"
     bash -n setup.sh && echo "Bash syntax: OK"
+    bash -n install.sh && echo "install.sh Bash syntax: OK"
     # Test with zsh if available
     if command -v zsh &> /dev/null; then
         zsh -n setup.sh 2>&1 && echo "Zsh syntax: OK" || true
@@ -127,6 +128,100 @@ test_script() {
 
     run_test "script" "Dockerfile.script"
 }
+
+# === Custom Fork Additions ===
+# Validate fork-specific config overrides and custom setup wiring (local only,
+# no container needed). Skips checks whose tools are not installed.
+test_config() {
+    echo -e "\n${YELLOW}--- Testing Custom Fork Additions Config ---${NC}"
+
+    cd "$SCRIPT_DIR/../"
+    local failures=0
+
+    # ghostty_config: fork marker, upstream value untouched, override last
+    echo -e "${CYAN}Testing ghostty_config fork overrides...${NC}"
+    if grep -q "Custom Fork Additions" ghostty_config; then
+        echo -e "${GREEN}✓${NC} Custom Fork Additions marker present"
+    else
+        echo -e "${RED}✗${NC} Custom Fork Additions marker missing in ghostty_config"
+        failures=$((failures + 1))
+    fi
+    if grep -q "font-size = 14" ghostty_config && grep -q "font-size = 12" ghostty_config; then
+        local last_font_size
+        last_font_size="$(grep -E '^\s*font-size\s*=' ghostty_config | tail -1 | tr -d ' ')"
+        if [ "$last_font_size" = "font-size=12" ]; then
+            echo -e "${GREEN}✓${NC} Last font-size override is 12 (wins over upstream 14)"
+        else
+            echo -e "${RED}✗${NC} Last font-size line is '$last_font_size', expected 'font-size=12'"
+            failures=$((failures + 1))
+        fi
+    else
+        echo -e "${RED}✗${NC} font-size 14/12 values missing in ghostty_config"
+        failures=$((failures + 1))
+    fi
+
+    # Validate ghostty_config with the real parser if Ghostty is available
+    if command -v ghostty &> /dev/null; then
+        if ghostty +validate-config --config-file=ghostty_config > /dev/null 2>&1; then
+            echo -e "${GREEN}✓${NC} ghostty +validate-config passed"
+        else
+            echo -e "${RED}✗${NC} ghostty +validate-config failed"
+            failures=$((failures + 1))
+        fi
+    else
+        echo -e "${YELLOW}Ghostty not installed - skipping config validation${NC}"
+    fi
+
+    # setup.sh / install.sh fork wiring
+    echo -e "${CYAN}Testing fork setup wiring...${NC}"
+    if grep -q "setup_custom_starship()" setup.sh; then
+        echo -e "${GREEN}✓${NC} setup_custom_starship defined in setup.sh"
+    else
+        echo -e "${RED}✗${NC} setup_custom_starship not defined in setup.sh"
+        failures=$((failures + 1))
+    fi
+    # setup.sh defines it once and calls it in both menu branches (options 1 and 3)
+    if [ "$(grep -cE '^[[:space:]]*setup_custom_starship$' setup.sh)" -ge 2 ]; then
+        echo -e "${GREEN}✓${NC} setup_custom_starship called in both setup menu paths"
+    else
+        echo -e "${RED}✗${NC} setup_custom_starship not wired into setup menu paths"
+        failures=$((failures + 1))
+    fi
+    if grep -q "setup_custom_starship" install.sh; then
+        echo -e "${GREEN}✓${NC} setup_custom_starship called from install.sh"
+    else
+        echo -e "${RED}✗${NC} setup_custom_starship not wired into install.sh"
+        failures=$((failures + 1))
+    fi
+    if grep -q "brew trust anomalyco/tap" setup.sh; then
+        echo -e "${GREEN}✓${NC} Fork tap trust step present in setup.sh"
+    else
+        echo -e "${RED}✗${NC} Fork tap trust step missing in setup.sh"
+        failures=$((failures + 1))
+    fi
+
+    # Starship plain-text-symbols preset renders if starship is available
+    if command -v starship &> /dev/null; then
+        local tmp_toml
+        tmp_toml="$(mktemp)"
+        if starship preset plain-text-symbols -o "$tmp_toml" --force > /dev/null 2>&1 && [ -s "$tmp_toml" ]; then
+            echo -e "${GREEN}✓${NC} starship plain-text-symbols preset renders"
+        else
+            echo -e "${RED}✗${NC} starship plain-text-symbols preset failed to render"
+            failures=$((failures + 1))
+        fi
+        rm -f "$tmp_toml"
+    else
+        echo -e "${YELLOW}Starship not installed - skipping preset check${NC}"
+    fi
+
+    if [ "$failures" -gt 0 ]; then
+        echo -e "${RED}✗ Fork config test failed ($failures failure(s))${NC}"
+        return 1
+    fi
+    echo -e "${GREEN}✓ Fork config test passed${NC}"
+}
+# === End Custom Fork Additions ===
 
 # Main
 case "$TEST_TYPE" in
@@ -139,13 +234,19 @@ case "$TEST_TYPE" in
     script)
         test_script
         ;;
+    config)
+        # === Custom Fork Additions ===
+        test_config
+        # === End Custom Fork Additions ===
+        ;;
     all)
         test_nix
         test_homebrew
         test_script
+        test_config
         ;;
     *)
-        echo "Usage: $0 [nix|homebrew|script|all]"
+        echo "Usage: $0 [nix|homebrew|script|config|all]"
         exit 1
         ;;
 esac
