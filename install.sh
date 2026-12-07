@@ -32,6 +32,33 @@ ROCKET="${GREEN}🚀${NC}"
 # Variables
 REPO_URL="${REPO_URL:-https://github.com/atomobianco/dev-accelerator.git}"
 INSTALL_DIR="${HOME}/.ghostty-setup"
+WORK_DIR=""
+USE_LOCAL_REPO=false
+
+# Detect whether install.sh is being executed from a local cloned repository
+resolve_local_repo_dir() {
+    local src="${BASH_SOURCE[0]:-}"
+    if [ -z "$src" ] || [ ! -f "$src" ]; then
+        return 1
+    fi
+
+    while [ -L "$src" ]; do
+        local dir
+        dir="$(cd -P "$(dirname "$src")" && pwd)"
+        src="$(readlink "$src")"
+        [[ "$src" != /* ]] && src="$dir/$src"
+    done
+
+    local repo_dir
+    repo_dir="$(cd -P "$(dirname "$src")" && pwd)"
+
+    if [ -f "${repo_dir}/setup.sh" ] && [ -f "${repo_dir}/ghostty_config" ] && [ -f "${repo_dir}/zsh.env" ]; then
+        echo "$repo_dir"
+        return 0
+    fi
+
+    return 1
+}
 
 # Print banner
 print_banner() {
@@ -120,8 +147,18 @@ check_prerequisites() {
     fi
 }
 
-# Clone repository
+# Use local repository when running from a clone, otherwise clone from remote
 clone_repo() {
+    local local_dir=""
+    if local_dir="$(resolve_local_repo_dir)"; then
+        print_section "Using Local Repository"
+        USE_LOCAL_REPO=true
+        WORK_DIR="$local_dir"
+        cd "$WORK_DIR"
+        print_success "Using local repository at ${WORK_DIR} (skipping remote clone)"
+        return 0
+    fi
+
     print_section "Cloning Repository"
 
     # Remove old installation if exists
@@ -132,7 +169,8 @@ clone_repo() {
 
     print_info "Cloning ${REPO_URL}..."
     git clone --depth 1 "$REPO_URL" "$INSTALL_DIR"
-    cd "$INSTALL_DIR"
+    WORK_DIR="$INSTALL_DIR"
+    cd "$WORK_DIR"
     print_success "Repository cloned to ${INSTALL_DIR}"
 }
 
@@ -140,13 +178,14 @@ clone_repo() {
 source_setup() {
     print_section "Loading Setup Functions"
 
-    if [ -f "./setup.sh" ]; then
+    local setup_script="${WORK_DIR:-.}/setup.sh"
+    if [ -f "$setup_script" ]; then
         # Source setup.sh - this makes its functions available
         # Note: setup.sh functions will override any local functions with same names
-        source ./setup.sh
-        print_success "Setup functions loaded"
+        source "$setup_script"
+        print_success "Setup functions loaded from ${setup_script}"
     else
-        print_warning "setup.sh not found"
+        print_warning "setup.sh not found at ${setup_script}"
         return 1
     fi
 }
@@ -182,6 +221,11 @@ setup_configs() {
     # Setup Starship
     if declare -f setup_starship > /dev/null 2>&1; then
         setup_starship
+    fi
+
+    # Setup custom Starship (fork addition: plain-text-symbols preset)
+    if declare -f setup_custom_starship > /dev/null 2>&1; then
+        setup_custom_starship
     fi
 
     # Setup Ghostty
@@ -221,6 +265,10 @@ set_default_shell() {
 
 # Cleanup
 cleanup() {
+    if [ "$USE_LOCAL_REPO" = true ]; then
+        return 0
+    fi
+
     print_section "Cleaning Up"
 
     print_info "Removing temporary installation directory..."

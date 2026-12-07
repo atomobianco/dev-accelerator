@@ -83,3 +83,12 @@
   # --- Performance ---
   # Generous scrollback (25MB)
   scrollback-limit = 25000000
+
+# =============================================================================
+# Custom Fork Additions
+# Keep fork-specific Ghostty overrides separated here to avoid merge conflicts
+# with upstream. Later assignments override earlier ones, so these take effect.
+# =============================================================================
+
+# Smaller font (overrides font-size = 14 above)
+font-size = 12

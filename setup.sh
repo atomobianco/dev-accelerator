@@ -6,6 +6,20 @@
 
 set -e
 
+# Resolve the directory containing this script so local files are always used
+# regardless of the current working directory
+resolve_setup_dir() {
+    local src="$1"
+    while [ -L "$src" ]; do
+        local dir
+        dir="$(cd -P "$(dirname "$src")" && pwd)"
+        src="$(readlink "$src")"
+        [[ "$src" != /* ]] && src="$dir/$src"
+    done
+    cd -P "$(dirname "$src")" && pwd
+}
+SETUP_DIR="$(resolve_setup_dir "${BASH_SOURCE[0]:-$0}")"
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -167,6 +181,17 @@ install_tools() {
 install_custom_apps() {
     echo -e "${YELLOW}Checking and installing custom applications (fork additions)...${NC}"
 
+    # Trust third-party taps used by fork additions. Modern Homebrew refuses
+    # to load formulae from untrusted taps; older versions lack `brew trust`,
+    # so guard on command availability.
+    if brew trust --help > /dev/null 2>&1; then
+        if brew trust anomalyco/tap > /dev/null 2>&1; then
+            echo -e "${GREEN}✓${NC} Trusted anomalyco/tap for Homebrew"
+        else
+            echo -e "${YELLOW}⚠${NC} Could not trust anomalyco/tap, install may be skipped"
+        fi
+    fi
+
     local custom_formulae=(
         "anomalyco/tap/opencode-v2"
     )
@@ -197,7 +222,7 @@ install_custom_apps() {
 
     local custom_casks=(
         "lm-studio"
-        "macdown"
+        "macdown-3000"
         "obsidian"
     )
 
@@ -207,8 +232,8 @@ install_custom_apps() {
         # Check via brew cask first
         if brew list --cask "$cask" &> /dev/null; then
             is_installed=true
-        # For macdown, check if app bundle exists in Applications
-        elif [ "$cask" = "macdown" ] && { [ -d "/Applications/MacDown.app" ] || [ -d "$HOME/Applications/MacDown.app" ]; }; then
+        # For macdown-3000, check if app bundle exists in Applications
+        elif [ "$cask" = "macdown-3000" ] && { [ -d "/Applications/MacDown 3000.app" ] || [ -d "$HOME/Applications/MacDown 3000.app" ]; }; then
             is_installed=true
         # For lm-studio, check if app bundle exists in Applications
         elif [ "$cask" = "lm-studio" ] && { [ -d "/Applications/LM Studio.app" ] || [ -d "$HOME/Applications/LM Studio.app" ]; }; then
@@ -229,6 +254,12 @@ install_custom_apps() {
             fi
         fi
     done
+}
+
+# Setup custom Starship configuration (fork addition)
+# Runs after setup_starship(), which already handles backup and .zshrc init.
+setup_custom_starship() {
+    starship preset plain-text-symbols -o "$HOME/.config/starship.toml" --force
 }
 
 # Install Oh My Zsh
@@ -275,7 +306,7 @@ setup_zsh() {
 
     # Create the separate config file
     if [ ! -f "$config_dir/zsh.env" ]; then
-        cp ./zsh.env "$config_dir/zsh.env"
+        cp "$SETUP_DIR/zsh.env" "$config_dir/zsh.env"
         echo -e "${GREEN}✓${NC} Created config file at $config_dir/zsh.env"
     else
         echo -e "${YELLOW}Config file already exists, skipping.${NC}"
@@ -362,7 +393,7 @@ setup_ghostty() {
 
     # Create ghostty config only if it doesn't exist
     if [ ! -f "$HOME/.config/ghostty/config" ]; then
-        cp ghostty_config "$HOME/.config/ghostty/config"
+        cp "$SETUP_DIR/ghostty_config" "$HOME/.config/ghostty/config"
         echo -e "${GREEN}Ghostty configuration created!${NC}\n"
     else
         # backup existing config if it exists and hasn't been backed up
@@ -370,7 +401,7 @@ setup_ghostty() {
             cp "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/config.backup"
             echo -e "${GREEN}✓${NC} Backed up existing Ghostty config to config.backup"
         fi
-        cp ghostty_config "$HOME/.config/ghostty/config"
+        cp "$SETUP_DIR/ghostty_config" "$HOME/.config/ghostty/config"
         echo -e "${GREEN}Ghostty configuration updated!${NC}\n"
     fi
 }
@@ -380,7 +411,7 @@ setup_tmux() {
     echo -e "${YELLOW}Setting up Tmux configuration...${NC}"
 
     # Check if .tmux.conf exists in the repo
-    if [ ! -f ".tmux.conf" ]; then
+    if [ ! -f "$SETUP_DIR/.tmux.conf" ]; then
         echo -e "${YELLOW}No .tmux.conf found in repository, skipping.${NC}"
         return
     fi
@@ -392,7 +423,7 @@ setup_tmux() {
     fi
 
     # Copy the tmux config
-    cp .tmux.conf "$HOME/.tmux.conf"
+    cp "$SETUP_DIR/.tmux.conf" "$HOME/.tmux.conf"
     echo -e "${GREEN}✓${NC} Tmux configuration copied to ~/.tmux.conf"
 
     # Install TPM (Tmux Plugin Manager) if not present
@@ -441,6 +472,7 @@ main() {
             install_oh_my_zsh
             setup_zsh
             setup_starship
+            setup_custom_starship
             setup_ghostty
             setup_tmux
             set_zsh_default
@@ -460,6 +492,7 @@ main() {
             install_oh_my_zsh
             setup_zsh
             setup_starship
+            setup_custom_starship
             setup_ghostty
             setup_tmux
             set_zsh_default

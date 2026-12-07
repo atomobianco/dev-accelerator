@@ -28,6 +28,8 @@ WORKDIR /home/testuser
 
 # Copy setup files
 COPY --chown=testuser:testuser ../setup.sh /tmp/ghostty/setup.sh
+COPY --chown=testuser:testuser ../install.sh /tmp/ghostty/install.sh
+COPY --chown=testuser:testuser ../ghostty_config /tmp/ghostty/ghostty_config
 COPY --chown=testuser:testuser ../ghostty /tmp/ghostty/ghostty
 
 WORKDIR /tmp/ghostty
@@ -49,5 +51,19 @@ RUN echo "=== Testing Config File Generation ===" && \
     mkdir -p /home/testuser/.config/ghostty && \
     cat ../ghostty/ghostty.nix 2>/dev/null | head -5 || echo "Ghostty config source available" && \
     echo "Config generation capability verified"
+
+# === Custom Fork Additions ===
+# Validate the fork-specific Ghostty overrides and custom Starship setup.
+# Note: setup.sh cannot be sourced on Linux (top-level macOS check exits),
+# so function wiring is verified via pattern matching.
+RUN echo "=== Testing Custom Fork Additions ===" && \
+    grep -q "Custom Fork Additions" ghostty_config && \
+    grep -q "font-size = 14" ghostty_config && \
+    grep -q "font-size = 12" ghostty_config && \
+    echo "ghostty_config fork overrides OK" && \
+    grep -qE "^setup_custom_starship\(\)" setup.sh && \
+    echo "setup_custom_starship defined OK" && \
+    grep -q "setup_custom_starship" install.sh && \
+    echo "install.sh fork wiring OK"
 
 CMD ["/bin/zsh"]

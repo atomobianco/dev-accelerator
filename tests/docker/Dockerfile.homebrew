@@ -18,6 +18,14 @@ RUN brew bundle --help
 # Test Brewfile content
 RUN cat Brewfile
 
+# === Custom Fork Additions ===
+# The Brewfile includes anomalyco/tap/opencode-v2 (fork addition). Current
+# Homebrew refuses to load formulae from untrusted third-party taps. The
+# stale homebrew/brew:latest base image predates the `trust` command, so
+# update Homebrew first, then trust the tap explicitly.
+RUN brew update
+RUN brew trust anomalyco/tap
+
 # Install packages from Brewfile (skip upgrade if NO_BREW_UPDATE is true)
 RUN if [ "$NO_BREW_UPDATE" = "true" ]; then \
         brew bundle install --file=/tmp/ghostty/Brewfile --no-upgrade; \
