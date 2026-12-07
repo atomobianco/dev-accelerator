@@ -167,7 +167,36 @@ install_tools() {
 install_custom_apps() {
     echo -e "${YELLOW}Checking and installing custom applications (fork additions)...${NC}"
 
+    local custom_formulae=(
+        "anomalyco/tap/opencode-v2"
+    )
+
+    for formula in "${custom_formulae[@]}"; do
+        local is_installed=false
+
+        # For opencode, check if command exists or already installed via brew
+        if [ "$formula" = "anomalyco/tap/opencode-v2" ] && { command -v opencode &> /dev/null || brew list opencode &> /dev/null || brew list opencode-v2 &> /dev/null; }; then
+            is_installed=true
+        elif brew list "$formula" &> /dev/null; then
+            is_installed=true
+        fi
+
+        if [ "$is_installed" = true ]; then
+            echo -e "${GREEN}✓${NC} $formula already installed"
+        else
+            echo -e "${YELLOW}→${NC} Installing $formula..."
+            if brew install "$formula" --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} $formula installed"
+            elif [ "$formula" = "anomalyco/tap/opencode-v2" ] && brew install opencode --quiet 2>&1; then
+                echo -e "${GREEN}✓${NC} opencode installed"
+            else
+                echo -e "${RED}✗${NC} Failed to install $formula, continuing..."
+            fi
+        fi
+    done
+
     local custom_casks=(
+        "lm-studio"
         "macdown"
     )
 
@@ -179,6 +208,9 @@ install_custom_apps() {
             is_installed=true
         # For macdown, check if app bundle exists in Applications
         elif [ "$cask" = "macdown" ] && { [ -d "/Applications/MacDown.app" ] || [ -d "$HOME/Applications/MacDown.app" ]; }; then
+            is_installed=true
+        # For lm-studio, check if app bundle exists in Applications
+        elif [ "$cask" = "lm-studio" ] && { [ -d "/Applications/LM Studio.app" ] || [ -d "$HOME/Applications/LM Studio.app" ]; }; then
             is_installed=true
         fi
 

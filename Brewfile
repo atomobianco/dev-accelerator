@@ -59,5 +59,8 @@ brew "ouch"        # All-in-one compression tool
 # Keep custom fork dependencies separated here to avoid merge conflicts
 # =============================================================================
 
-# Applications
+# Applications & Tools
+tap "anomalyco/tap"
+brew "anomalyco/tap/opencode-v2"
+cask "lm-studio"
 cask "macdown"
