@@ -63,5 +63,5 @@ brew "ouch"        # All-in-one compression tool
 tap "anomalyco/tap"
 brew "anomalyco/tap/opencode-v2"
 cask "lm-studio"
-cask "macdown"
+cask "macdown-3000"
 cask "obsidian"

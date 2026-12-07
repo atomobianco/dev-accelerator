@@ -199,7 +199,7 @@ home-manager switch --flake .#satyam@Satyams-MacBook-Pro
 |---|---|
 | `opencode` | AI coding agent built for the terminal (`anomalyco/tap/opencode-v2`) |
 | `lm-studio` | Discover, download, and run local LLMs |
-| `macdown` | Open-source Markdown editor for macOS |
+| `macdown-3000` | Open-source Markdown editor for macOS (MacDown 3000) |
 | `obsidian` | Knowledge base built on a local folder of plain-text Markdown files |
 
 ---
